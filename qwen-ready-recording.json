@@ -1,0 +1,440 @@
+{
+  "qwenPayload": {
+    "prompt": "You are a Senior QA Engineer.\n\nInputs:\n1. PRD\n2. Test Plan\n3. Processed User Journey\n4. Observed UI Elements\n5. Navigation Flow\n6. Network Observations\n\nTasks:\n1. Summarize the actual recorded user journey.\n2. Generate test scenarios.\n3. Generate detailed manual QA test cases.\n4. Classify each test case as one of:\n   - recording_observed\n   - ui_inferred\n   - test_plan_inferred\n5. Generate positive, negative, validation, security, session, OAuth, and usability test cases where applicable.\n6. Detect whether each test case is a good automation candidate.\n\nRules:\n- Never invent UI elements not present in PRD, Test Plan, Processed User Journey, or Observed UI Elements.\n- Use recording_observed only when the flow was directly seen in the recording.\n- Use ui_inferred when the UI element was observed but the full test flow was not performed.\n- Use test_plan_inferred when the case comes from PRD or Test Plan but was not observed in recording.\n- Do not include raw event IDs.\n- Do not include long query parameters.\n- Do not include sensitive values.\n- If final success is not clearly visible, mention it in missingInformation.\n- Return valid JSON only.\n\nReturn JSON in this exact structure:\n{\n  \"journeySummary\": [],\n  \"testScenarios\": [\n    {\n      \"title\": \"\",\n      \"source\": \"recording_observed | ui_inferred | test_plan_inferred\"\n    }\n  ],\n  \"testCases\": [\n    {\n      \"id\": \"\",\n      \"title\": \"\",\n      \"module\": \"\",\n      \"feature\": \"\",\n      \"category\": \"positive | negative | validation | security | session | oauth | usability\",\n      \"source\": \"recording_observed | ui_inferred | test_plan_inferred\",\n      \"priority\": \"High | Medium | Low\",\n      \"preconditions\": [],\n      \"steps\": [],\n      \"expectedResults\": [],\n      \"automationCandidate\": true,\n      \"automationReason\": \"\",\n      \"recordingEvidence\": []\n    }\n  ],\n  \"missingInformation\": []\n}",
+    "inputs": {
+      "prd": {
+        "raw_text": "PRD:\nCodeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option, and a Gmail login option. After successful authentication, the user should be redirected back to the intended page or Codeforces home/profile page. Invalid or missing credentials should show proper validation or error messages. User session should be maintained when Remember me is selected.",
+        "business_rules": [
+          "Codeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option,"
+        ],
+        "acceptance_criteria": [
+          "Codeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option,"
+        ],
+        "edge_cases": [],
+        "security_notes": [
+          "Codeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option,"
+        ],
+        "session_rules": [
+          "Codeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option,"
+        ]
+      },
+      "test_plan": {
+        "module": "Authentication",
+        "feature": "Login",
+        "raw_text": "Test Plan:\nTest successful login using Gmail OAuth.\nTest successful login using valid Handle/Email and Password.\nTest login page opens after clicking Enter.\nTest empty Handle/Email validation.\nTest empty Password validation.\nTest invalid credentials error handling.\nTest Remember me checkbox behavior.\nTest Forgot password link navigation.\nTest OAuth redirect to Google account chooser.\nTest user returns to Codeforces after successful Gmail login.\nTest session persistence after login.\nTest logout visibility or logged-in user indicator after successful login.\nTest security behavior for authentication redirects and session handling.",
+        "requirements": [
+          "Test Plan:",
+          "Test successful login using Gmail OAuth.",
+          "Test successful login using valid Handle/Email and Password.",
+          "Test login page opens after clicking Enter.",
+          "Test empty Handle/Email validation.",
+          "Test empty Password validation.",
+          "Test invalid credentials error handling.",
+          "Test Remember me checkbox behavior.",
+          "Test Forgot password link navigation.",
+          "Test OAuth redirect to Google account chooser.",
+          "Test user returns to Codeforces after successful Gmail login.",
+          "Test session persistence after login.",
+          "Test logout visibility or logged-in user indicator after successful login.",
+          "Test security behavior for authentication redirects and session handling."
+        ],
+        "test_categories_requested": [
+          "oauth",
+          "validation",
+          "session",
+          "security"
+        ]
+      },
+      "processed_user_journey": {
+        "journey": [
+          "Clicked Enter",
+          "Opened Login - Codeforces",
+          "Clicked Gmail",
+          "Google OAuth flow was opened",
+          "Opened Sign in - Google Accounts",
+          "Clicked Google account option",
+          "Google OAuth flow was opened",
+          "Opened ishansoni9876 - Codeforces"
+        ],
+        "observed_result": [
+          "Google OAuth flow was opened successfully",
+          "User returned to the application after Google OAuth flow"
+        ],
+        "missing_information": [
+          "Final logged-in indicator was not clearly captured, such as logout button, username, or profile menu"
+        ]
+      },
+      "observed_ui_elements": [
+        "Enter",
+        "Register",
+        "Gmail",
+        "Handle/Email",
+        "Password",
+        "Remember me",
+        "Forgot your password",
+        "Login",
+        "Google account option"
+      ],
+      "navigation": [
+        "/enter",
+        "accounts.google.com/v3/signin/accountchooser",
+        "/profile/ishansoni9876"
+      ],
+      "network_observations": [
+        {
+          "method": "GET",
+          "path": "accounts.google.com/v3/signin/accountchooser",
+          "statusCode": 200,
+          "resourceType": "main_frame",
+          "type": "oauth"
+        },
+        {
+          "method": "POST",
+          "path": "accounts.google.com/v3/signin/_/AccountsSignInUi/data/batchexecute",
+          "statusCode": 200,
+          "resourceType": "xmlhttprequest",
+          "type": "oauth"
+        }
+      ]
+    }
+  },
+  "processedRecording": {
+    "journey": [
+      "Clicked Enter",
+      "Opened Login - Codeforces",
+      "Clicked Gmail",
+      "Google OAuth flow was opened",
+      "Opened Sign in - Google Accounts",
+      "Clicked Google account option",
+      "Google OAuth flow was opened",
+      "Opened ishansoni9876 - Codeforces"
+    ],
+    "ui_elements": [
+      "Enter",
+      "Register",
+      "Gmail",
+      "Handle/Email",
+      "Password",
+      "Remember me",
+      "Forgot your password",
+      "Login",
+      "Google account option"
+    ],
+    "navigation": [
+      "/enter",
+      "accounts.google.com/v3/signin/accountchooser",
+      "/profile/ishansoni9876"
+    ],
+    "network": [
+      {
+        "method": "GET",
+        "path": "accounts.google.com/v3/signin/accountchooser",
+        "statusCode": 200,
+        "resourceType": "main_frame",
+        "type": "oauth"
+      },
+      {
+        "method": "POST",
+        "path": "accounts.google.com/v3/signin/_/AccountsSignInUi/data/batchexecute",
+        "statusCode": 200,
+        "resourceType": "xmlhttprequest",
+        "type": "oauth"
+      }
+    ],
+    "observed_result": [
+      "Google OAuth flow was opened successfully",
+      "User returned to the application after Google OAuth flow"
+    ],
+    "missing_information": [
+      "Final logged-in indicator was not clearly captured, such as logout button, username, or profile menu"
+    ]
+  },
+  "rawRecording": {
+    "session": {
+      "endedAt": "2026-06-17T12:22:21.851Z",
+      "feature": "Login",
+      "module": "Authentication",
+      "prdText": "PRD:\nCodeforces users should be able to access the login page from public pages using the Enter link. Users should be able to log in using either Handle/Email with Password or Gmail OAuth. The login page should provide fields for Handle/Email and Password, a Remember me option, a Forgot password option, and a Gmail login option. After successful authentication, the user should be redirected back to the intended page or Codeforces home/profile page. Invalid or missing credentials should show proper validation or error messages. User session should be maintained when Remember me is selected.",
+      "recordingTabId": 1266585841,
+      "sessionId": "session_1781698925302",
+      "startPage": {
+        "title": "ishansoni9876 - Codeforces",
+        "url": "https://codeforces.com/profile/ishansoni9876"
+      },
+      "startedAt": "2026-06-17T12:22:05.302Z",
+      "testPlanText": "Test Plan:\nTest successful login using Gmail OAuth.\nTest successful login using valid Handle/Email and Password.\nTest login page opens after clicking Enter.\nTest empty Handle/Email validation.\nTest empty Password validation.\nTest invalid credentials error handling.\nTest Remember me checkbox behavior.\nTest Forgot password link navigation.\nTest OAuth redirect to Google account chooser.\nTest user returns to Codeforces after successful Gmail login.\nTest session persistence after login.\nTest logout visibility or logged-in user indicator after successful login.\nTest security behavior for authentication redirects and session handling."
+    },
+    "events": [
+      {
+        "data": {
+          "action": "click"
+        },
+        "eventId": "event_1781698928297_iav0vcdzzn",
+        "eventType": "click",
+        "page": {
+          "path": "/profile/ishansoni9876",
+          "title": "ishansoni9876 - Codeforces",
+          "url": "https://codeforces.com/profile/ishansoni9876"
+        },
+        "sequence": 1,
+        "sessionId": "session_1781698925302",
+        "target": {
+          "ariaLabel": "",
+          "inputType": "",
+          "label": "",
+          "nearbyText": "Enter | Register",
+          "placeholder": "",
+          "role": "",
+          "section": "",
+          "selector": "a",
+          "tag": "a",
+          "text": "Enter"
+        },
+        "timestamp": "2026-06-17T12:22:08.297Z"
+      },
+      {
+        "data": {
+          "action": "page_load",
+          "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+        },
+        "eventId": "event_1781698929141_u2kupynmakc",
+        "eventType": "navigation",
+        "page": {
+          "path": "/enter",
+          "title": "Login - Codeforces",
+          "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+        },
+        "sequence": 2,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:09.141Z"
+      },
+      {
+        "data": {
+          "action": "click"
+        },
+        "eventId": "event_1781698930737_d4lizezp56s",
+        "eventType": "click",
+        "page": {
+          "path": "/enter",
+          "title": "Login - Codeforces",
+          "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+        },
+        "sequence": 3,
+        "sessionId": "session_1781698925302",
+        "target": {
+          "ariaLabel": "",
+          "inputType": "",
+          "label": "",
+          "nearbyText": "Fill in the form to login into Codeforces. You can use Gmail as an alternative way to enter. Login into Codeforces Handle/Email Password Remember me for a month Forgot your password? Use Gmail",
+          "placeholder": "",
+          "role": "",
+          "section": "",
+          "selector": "a",
+          "tag": "a",
+          "text": "Gmail"
+        },
+        "timestamp": "2026-06-17T12:22:10.737Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "GET",
+          "origin": "https://accounts.google.com",
+          "path": "/v3/signin/accountchooser",
+          "resourceType": "main_frame",
+          "statusCode": 200,
+          "url": "https://accounts.google.com/v3/signin/accountchooser"
+        },
+        "eventId": "event_1781698931744_gqm4rl56bse",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 4,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:11.741Z"
+      },
+      {
+        "data": {
+          "action": "page_load",
+          "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=2247d605bec6c10a5867051add0a053a&dsh=S1715071459%3A1781698930605009&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAOntkGJpbFpTjFe7oCMiz60s0-577C7U_gqwOu2G-vjmVcLFEcdF1wLDTXLeMEI7yLSKvYSFDsc8zxmkQagZHbx0qx8rsj4HtP39peK0AT-QykeofDOTna80C0048xl5B2vJRME40CKXIiAUumT7xQYb7Z8gjVhVFNmHRkQY0lLyo560_zTCSXjSHqMPJaF3V17gbNxjnx42AzjJOAEr5KqQASIplZ7-2QvfEtn_f3rifhEc6FDnNzOLaMLDJkK2Z5r9ub_qzJv8gqHaAgeVqtkIIY8SDNNZ5PXywC4QyWhXX73ERN9L1Bz8kC7ohK79pxDsDhj0-C1hz25YqX2yDeDnyXNNBicRKT5fO37rUMpEfVvOcDMUSEYn2SXCYoHecgowxepxiAVUuKDPML1npP5O78ZFBzOETCg6yTvXSvxXim-DibkzSTEnNP_RlaeYEJuCBCd6T7rTfGjhrcZTGyOASPaRg%26flowName%3DGeneralOAuthFlow%26as%3DS1715071459%253A1781698930605009%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+        },
+        "eventId": "event_1781698932092_1gk8mxcsfqp",
+        "eventType": "navigation",
+        "page": {
+          "path": "/v3/signin/accountchooser",
+          "title": "Sign in - Google Accounts",
+          "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=2247d605bec6c10a5867051add0a053a&dsh=S1715071459%3A1781698930605009&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAOntkGJpbFpTjFe7oCMiz60s0-577C7U_gqwOu2G-vjmVcLFEcdF1wLDTXLeMEI7yLSKvYSFDsc8zxmkQagZHbx0qx8rsj4HtP39peK0AT-QykeofDOTna80C0048xl5B2vJRME40CKXIiAUumT7xQYb7Z8gjVhVFNmHRkQY0lLyo560_zTCSXjSHqMPJaF3V17gbNxjnx42AzjJOAEr5KqQASIplZ7-2QvfEtn_f3rifhEc6FDnNzOLaMLDJkK2Z5r9ub_qzJv8gqHaAgeVqtkIIY8SDNNZ5PXywC4QyWhXX73ERN9L1Bz8kC7ohK79pxDsDhj0-C1hz25YqX2yDeDnyXNNBicRKT5fO37rUMpEfVvOcDMUSEYn2SXCYoHecgowxepxiAVUuKDPML1npP5O78ZFBzOETCg6yTvXSvxXim-DibkzSTEnNP_RlaeYEJuCBCd6T7rTfGjhrcZTGyOASPaRg%26flowName%3DGeneralOAuthFlow%26as%3DS1715071459%253A1781698930605009%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+        },
+        "sequence": 5,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:12.092Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "GET",
+          "origin": "https://accounts.youtube.com",
+          "path": "/accounts/CheckConnection",
+          "resourceType": "sub_frame",
+          "statusCode": 200,
+          "url": "https://accounts.youtube.com/accounts/CheckConnection"
+        },
+        "eventId": "event_1781698932186_xaprz9s9jk",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 6,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:12.185Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "GET",
+          "origin": "https://accounts.google.com",
+          "path": "/_/bscframe",
+          "resourceType": "sub_frame",
+          "statusCode": 200,
+          "url": "https://accounts.google.com/_/bscframe"
+        },
+        "eventId": "event_1781698932239_v1ar61gujog",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 7,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:12.237Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "POST",
+          "origin": "https://accounts.google.com",
+          "path": "/ExpireGapsSession",
+          "resourceType": "xmlhttprequest",
+          "statusCode": 200,
+          "url": "https://accounts.google.com/ExpireGapsSession"
+        },
+        "eventId": "event_1781698932614_0f82x2vufr0o",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 8,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:12.610Z"
+      },
+      {
+        "data": {
+          "action": "click"
+        },
+        "eventId": "event_1781698933561_zezxe2kkidb",
+        "eventType": "click",
+        "page": {
+          "path": "/v3/signin/accountchooser",
+          "title": "Sign in - Google Accounts",
+          "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=2247d605bec6c10a5867051add0a053a&dsh=S1715071459%3A1781698930605009&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAOntkGJpbFpTjFe7oCMiz60s0-577C7U_gqwOu2G-vjmVcLFEcdF1wLDTXLeMEI7yLSKvYSFDsc8zxmkQagZHbx0qx8rsj4HtP39peK0AT-QykeofDOTna80C0048xl5B2vJRME40CKXIiAUumT7xQYb7Z8gjVhVFNmHRkQY0lLyo560_zTCSXjSHqMPJaF3V17gbNxjnx42AzjJOAEr5KqQASIplZ7-2QvfEtn_f3rifhEc6FDnNzOLaMLDJkK2Z5r9ub_qzJv8gqHaAgeVqtkIIY8SDNNZ5PXywC4QyWhXX73ERN9L1Bz8kC7ohK79pxDsDhj0-C1hz25YqX2yDeDnyXNNBicRKT5fO37rUMpEfVvOcDMUSEYn2SXCYoHecgowxepxiAVUuKDPML1npP5O78ZFBzOETCg6yTvXSvxXim-DibkzSTEnNP_RlaeYEJuCBCd6T7rTfGjhrcZTGyOASPaRg%26flowName%3DGeneralOAuthFlow%26as%3DS1715071459%253A1781698930605009%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+        },
+        "sequence": 9,
+        "sessionId": "session_1781698925302",
+        "target": {
+          "ariaLabel": "",
+          "inputType": "",
+          "label": "",
+          "nearbyText": "Google account chooser with Google account option",
+          "placeholder": "",
+          "role": "link",
+          "section": "Em2Ord",
+          "selector": "div.VV3oRb.YZVTmd.SmR8",
+          "tag": "div",
+          "text": "Google account option"
+        },
+        "timestamp": "2026-06-17T12:22:13.561Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "POST",
+          "origin": "https://accounts.google.com",
+          "path": "/v3/signin/_/AccountsSignInUi/data/batchexecute",
+          "resourceType": "xmlhttprequest",
+          "statusCode": 200,
+          "url": "https://accounts.google.com/v3/signin/_/AccountsSignInUi/data/batchexecute"
+        },
+        "eventId": "event_1781698934029_hsup30ci6r9",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 10,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:14.026Z"
+      },
+      {
+        "data": {
+          "action": "request_completed",
+          "fromCache": false,
+          "method": "POST",
+          "origin": "https://accounts.google.com",
+          "path": "/v3/signin/_/AccountsSignInUi/browserinfo",
+          "resourceType": "xmlhttprequest",
+          "statusCode": 200,
+          "url": "https://accounts.google.com/v3/signin/_/AccountsSignInUi/browserinfo"
+        },
+        "eventId": "event_1781698935218_h3wdhcpxi67",
+        "eventType": "network",
+        "page": {
+          "path": "",
+          "title": "",
+          "url": ""
+        },
+        "sequence": 11,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:15.216Z"
+      },
+      {
+        "data": {
+          "action": "page_load",
+          "url": "https://codeforces.com/profile/ishansoni9876"
+        },
+        "eventId": "event_1781698937424_aw9ajti0ece",
+        "eventType": "navigation",
+        "page": {
+          "path": "/profile/ishansoni9876",
+          "title": "ishansoni9876 - Codeforces",
+          "url": "https://codeforces.com/profile/ishansoni9876"
+        },
+        "sequence": 12,
+        "sessionId": "session_1781698925302",
+        "target": null,
+        "timestamp": "2026-06-17T12:22:17.424Z"
+      }
+    ]
+  }
+}

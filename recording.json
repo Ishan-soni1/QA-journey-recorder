@@ -1,0 +1,212 @@
+[
+  {
+    "data": {
+      "action": "click"
+    },
+    "eventId": "event_1781692014643_fgpw8dk0hu",
+    "eventType": "click",
+    "page": {
+      "path": "/profile/ishansoni9876",
+      "title": "ishansoni9876 - Codeforces",
+      "url": "https://codeforces.com/profile/ishansoni9876"
+    },
+    "sequence": 1,
+    "sessionId": "session_1781692009869",
+    "target": {
+      "ariaLabel": "",
+      "inputType": "",
+      "label": "",
+      "nearbyText": "Enter | Register",
+      "placeholder": "",
+      "role": "",
+      "section": "",
+      "selector": "a",
+      "tag": "a",
+      "text": "Enter"
+    },
+    "timestamp": "2026-06-17T10:26:54.643Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876&__cf_chl_rt_tk=ZgTcMrYrCq2Mtki5nS8QZPgIipUTLstoVpTi9BT4KNU-1781692013-1.0.1.1-VfQvNy3R_LwDEIi4HBxfnGX_G8qcZLsy5Q_QQXLC08E"
+    },
+    "eventId": "event_1781692015470_toceny1ob6e",
+    "eventType": "navigation",
+    "page": {
+      "path": "/enter",
+      "title": "Just a moment...",
+      "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876&__cf_chl_rt_tk=ZgTcMrYrCq2Mtki5nS8QZPgIipUTLstoVpTi9BT4KNU-1781692013-1.0.1.1-VfQvNy3R_LwDEIi4HBxfnGX_G8qcZLsy5Q_QQXLC08E"
+    },
+    "sequence": 2,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:26:55.470Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+    },
+    "eventId": "event_1781692023236_jkwkhwte7uj",
+    "eventType": "navigation",
+    "page": {
+      "path": "/enter",
+      "title": "",
+      "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+    },
+    "sequence": 3,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:27:03.236Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://codeforces.com/"
+    },
+    "eventId": "event_1781692025753_wob9ldfd16g",
+    "eventType": "navigation",
+    "page": {
+      "path": "/",
+      "title": "Codeforces",
+      "url": "https://codeforces.com/"
+    },
+    "sequence": 4,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:27:05.753Z"
+  },
+  {
+    "data": {
+      "action": "click"
+    },
+    "eventId": "event_1781692027857_6vvijdlohie",
+    "eventType": "click",
+    "page": {
+      "path": "/",
+      "title": "Codeforces",
+      "url": "https://codeforces.com/"
+    },
+    "sequence": 5,
+    "sessionId": "session_1781692009869",
+    "target": {
+      "ariaLabel": "",
+      "inputType": "",
+      "label": "",
+      "nearbyText": "Enter | Register",
+      "placeholder": "",
+      "role": "",
+      "section": "",
+      "selector": "a",
+      "tag": "a",
+      "text": "Enter"
+    },
+    "timestamp": "2026-06-17T10:27:07.857Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://codeforces.com/enter?back=%2F"
+    },
+    "eventId": "event_1781692028911_eu4oxqvqfbf",
+    "eventType": "navigation",
+    "page": {
+      "path": "/enter",
+      "title": "Login - Codeforces",
+      "url": "https://codeforces.com/enter?back=%2F"
+    },
+    "sequence": 6,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:27:08.911Z"
+  },
+  {
+    "data": {
+      "action": "click"
+    },
+    "eventId": "event_1781692030416_r7hm5yifu1a",
+    "eventType": "click",
+    "page": {
+      "path": "/enter",
+      "title": "Login - Codeforces",
+      "url": "https://codeforces.com/enter?back=%2F"
+    },
+    "sequence": 7,
+    "sessionId": "session_1781692009869",
+    "target": {
+      "ariaLabel": "",
+      "inputType": "",
+      "label": "",
+      "nearbyText": "Fill in the form to login into Codeforces. You can use Gmail as an alternative way to enter. Login into Codeforces Handle/Email Password Remember me for a month Forgot your password? Use Gmail",
+      "placeholder": "",
+      "role": "",
+      "section": "enterPage",
+      "selector": "a",
+      "tag": "a",
+      "text": "Gmail"
+    },
+    "timestamp": "2026-06-17T10:27:10.416Z"
+  },
+  {
+    "data": {
+      "action": "click"
+    },
+    "eventId": "event_1781692032632_shshjf8ppw",
+    "eventType": "click",
+    "page": {
+      "path": "/enter",
+      "title": "Login - Codeforces",
+      "url": "https://codeforces.com/enter?back=%2F"
+    },
+    "sequence": 8,
+    "sessionId": "session_1781692009869",
+    "target": {
+      "ariaLabel": "",
+      "inputType": "",
+      "label": "",
+      "nearbyText": "Fill in the form to login into Codeforces. You can use Gmail as an alternative way to enter. Login into Codeforces Handle/Email Password Remember me for a month Forgot your password? Use Gmail",
+      "placeholder": "",
+      "role": "",
+      "section": "enterPage",
+      "selector": "a",
+      "tag": "a",
+      "text": "Gmail"
+    },
+    "timestamp": "2026-06-17T10:27:12.632Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=70884a61b1c695b7c6a9b1d8301bc562&dsh=S-1623382197%3A1781692033709036&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hANmQwMmp-PqwYi5pGp8_fnvcPu0WLtOVeg9wLyCz6ukuKVjKB4SRG2H8JoVCY4an3YFoCGYH0SJpUyH3mPGpAh7kDTF5IBDdO8Fwu5NroF7I_zfP6OScP3FfhrqfYydQnQKDXVb88Mt5OGRbxe1OKXl5sJbisIhX6h9a-Wxv61gn1CkayB3waYH_3Sj8CqtA6i8nTshnrEqaqdeP_BxJwercbwTSruB0J9pEAvw1agmEUPGgTN36eAq6ZEvAYKqBi0e2Dh95_KKghIv0y6BK6ysKbaVPHZz1KDXbaNipgnkHl9jGHb6lgWDNJNV2GgHfLvauiaTBfrhbD5TAZ7M6-Wtv2gyw7uvrSD220mOe19Vua7P9XfNVRdbseDK6mZxFNouh3IMvmJvmWTwVLSo2aIQ1-oxglFbPjqCuWL72CH28OGQfZS9aKIsYSkrGQdqhfQZC2RQCwU9Pa8x5tYrT4Kmw9aHTw%26flowName%3DGeneralOAuthFlow%26as%3DS-1623382197%253A1781692033709036%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+    },
+    "eventId": "event_1781692035322_46e7knfkck5",
+    "eventType": "navigation",
+    "page": {
+      "path": "/v3/signin/accountchooser",
+      "title": "Sign in - Google Accounts",
+      "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=70884a61b1c695b7c6a9b1d8301bc562&dsh=S-1623382197%3A1781692033709036&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hANmQwMmp-PqwYi5pGp8_fnvcPu0WLtOVeg9wLyCz6ukuKVjKB4SRG2H8JoVCY4an3YFoCGYH0SJpUyH3mPGpAh7kDTF5IBDdO8Fwu5NroF7I_zfP6OScP3FfhrqfYydQnQKDXVb88Mt5OGRbxe1OKXl5sJbisIhX6h9a-Wxv61gn1CkayB3waYH_3Sj8CqtA6i8nTshnrEqaqdeP_BxJwercbwTSruB0J9pEAvw1agmEUPGgTN36eAq6ZEvAYKqBi0e2Dh95_KKghIv0y6BK6ysKbaVPHZz1KDXbaNipgnkHl9jGHb6lgWDNJNV2GgHfLvauiaTBfrhbD5TAZ7M6-Wtv2gyw7uvrSD220mOe19Vua7P9XfNVRdbseDK6mZxFNouh3IMvmJvmWTwVLSo2aIQ1-oxglFbPjqCuWL72CH28OGQfZS9aKIsYSkrGQdqhfQZC2RQCwU9Pa8x5tYrT4Kmw9aHTw%26flowName%3DGeneralOAuthFlow%26as%3DS-1623382197%253A1781692033709036%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+    },
+    "sequence": 9,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:27:15.322Z"
+  },
+  {
+    "data": {
+      "action": "page_load",
+      "url": "https://codeforces.com/"
+    },
+    "eventId": "event_1781692041054_x91z3wdtq2",
+    "eventType": "navigation",
+    "page": {
+      "path": "/",
+      "title": "Codeforces",
+      "url": "https://codeforces.com/"
+    },
+    "sequence": 10,
+    "sessionId": "session_1781692009869",
+    "target": null,
+    "timestamp": "2026-06-17T10:27:21.054Z"
+  }
+]

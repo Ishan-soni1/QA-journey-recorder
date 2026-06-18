@@ -1,0 +1,284 @@
+{
+  "session": {
+    "endedAt": "2026-06-17T10:52:00.068Z",
+    "recordingTabId": 1266585794,
+    "sessionId": "session_1781693500721",
+    "startPage": {
+      "title": "ishansoni9876 - Codeforces",
+      "url": "https://codeforces.com/profile/ishansoni9876"
+    },
+    "startedAt": "2026-06-17T10:51:40.721Z"
+  },
+  "events": [
+    {
+      "data": {
+        "action": "click"
+      },
+      "eventId": "event_1781693505266_cskl50khy4h",
+      "eventType": "click",
+      "page": {
+        "path": "/profile/ishansoni9876",
+        "title": "ishansoni9876 - Codeforces",
+        "url": "https://codeforces.com/profile/ishansoni9876"
+      },
+      "sequence": 1,
+      "sessionId": "session_1781693500721",
+      "target": {
+        "ariaLabel": "",
+        "inputType": "",
+        "label": "",
+        "nearbyText": "Enter | Register",
+        "placeholder": "",
+        "role": "",
+        "section": "",
+        "selector": "a",
+        "tag": "a",
+        "text": "Enter"
+      },
+      "timestamp": "2026-06-17T10:51:45.266Z"
+    },
+    {
+      "data": {
+        "action": "page_load",
+        "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+      },
+      "eventId": "event_1781693506036_o3fyy3gq8dc",
+      "eventType": "navigation",
+      "page": {
+        "path": "/enter",
+        "title": "Login - Codeforces",
+        "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+      },
+      "sequence": 2,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:46.036Z"
+    },
+    {
+      "data": {
+        "action": "click"
+      },
+      "eventId": "event_1781693508277_gn0wek95h7k",
+      "eventType": "click",
+      "page": {
+        "path": "/enter",
+        "title": "Login - Codeforces",
+        "url": "https://codeforces.com/enter?back=%2Fprofile%2Fishansoni9876"
+      },
+      "sequence": 3,
+      "sessionId": "session_1781693500721",
+      "target": {
+        "ariaLabel": "",
+        "inputType": "",
+        "label": "",
+        "nearbyText": "Fill in the form to login into Codeforces. You can use Gmail as an alternative way to enter. Login into Codeforces Handle/Email Password Remember me for a month Forgot your password? Use Gmail",
+        "placeholder": "",
+        "role": "",
+        "section": "",
+        "selector": "a",
+        "tag": "a",
+        "text": "Gmail"
+      },
+      "timestamp": "2026-06-17T10:51:48.277Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "GET",
+        "origin": "https://accounts.google.com",
+        "path": "/v3/signin/accountchooser",
+        "resourceType": "main_frame",
+        "statusCode": 200,
+        "url": "https://accounts.google.com/v3/signin/accountchooser"
+      },
+      "eventId": "event_1781693509320_sw20dw2tzq9",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 4,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:49.289Z"
+    },
+    {
+      "data": {
+        "action": "page_load",
+        "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=7d05bc900d5a0bd1392952e7ac28f8c9&dsh=S252893170%3A1781693508083692&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAMitzC5__XRweYF-148SdzWPl4-RkBprVou5NW1AkKHoOfWGwh7Qebwr-PQyCciQ8dH9CjKyWwdsLuzGFPA6SMZnsTwryw7abmVyDT_rFCYBGYmkxipo7gjAnI6N2LZ3dQwMAG2RXHQcnAeuIadU17p7DQ_LKO_lL_e_mJhM_rga9b_QXnaz1-T5GykDm4hyD9gebXXYjiHlTtKnuO2cQuSSKHyYGe9BB3Un_O1GEWJF07E5UiYD4-5SH9Fd0DeOnkOPBBF7xU0_Zw8ZeBOYoTFC74xznldSpUjLLDCxu2Zsezx8GyDmelaJ1VYehL958-QSmO5HeTpAz0d0MABAzyVwJTMuAhsDOEPSiSAckVyedXMBOLOM_sns-lsqsAp98_x6nfcd1z8AE8n8VucUB3mCwnhPBPTzPM-SxPItpX17MFnJOJ2DlhhkE_qrjGWb1qXKVc1w1KUkJR9iAmZsibkmNYwrw%26flowName%3DGeneralOAuthFlow%26as%3DS252893170%253A1781693508083692%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+      },
+      "eventId": "event_1781693509760_eez3fml4wq6",
+      "eventType": "navigation",
+      "page": {
+        "path": "/v3/signin/accountchooser",
+        "title": "Sign in - Google Accounts",
+        "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=7d05bc900d5a0bd1392952e7ac28f8c9&dsh=S252893170%3A1781693508083692&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAMitzC5__XRweYF-148SdzWPl4-RkBprVou5NW1AkKHoOfWGwh7Qebwr-PQyCciQ8dH9CjKyWwdsLuzGFPA6SMZnsTwryw7abmVyDT_rFCYBGYmkxipo7gjAnI6N2LZ3dQwMAG2RXHQcnAeuIadU17p7DQ_LKO_lL_e_mJhM_rga9b_QXnaz1-T5GykDm4hyD9gebXXYjiHlTtKnuO2cQuSSKHyYGe9BB3Un_O1GEWJF07E5UiYD4-5SH9Fd0DeOnkOPBBF7xU0_Zw8ZeBOYoTFC74xznldSpUjLLDCxu2Zsezx8GyDmelaJ1VYehL958-QSmO5HeTpAz0d0MABAzyVwJTMuAhsDOEPSiSAckVyedXMBOLOM_sns-lsqsAp98_x6nfcd1z8AE8n8VucUB3mCwnhPBPTzPM-SxPItpX17MFnJOJ2DlhhkE_qrjGWb1qXKVc1w1KUkJR9iAmZsibkmNYwrw%26flowName%3DGeneralOAuthFlow%26as%3DS252893170%253A1781693508083692%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+      },
+      "sequence": 5,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:49.760Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "GET",
+        "origin": "https://accounts.youtube.com",
+        "path": "/accounts/CheckConnection",
+        "resourceType": "sub_frame",
+        "statusCode": 200,
+        "url": "https://accounts.youtube.com/accounts/CheckConnection"
+      },
+      "eventId": "event_1781693510155_v1k5xrfhbpm",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 6,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:49.936Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "POST",
+        "origin": "https://accounts.google.com",
+        "path": "/ExpireGapsSession",
+        "resourceType": "xmlhttprequest",
+        "statusCode": 200,
+        "url": "https://accounts.google.com/ExpireGapsSession"
+      },
+      "eventId": "event_1781693510326_xnuqxqkhw0d",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 7,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:50.324Z"
+    },
+    {
+      "data": {
+        "action": "click"
+      },
+      "eventId": "event_1781693511302_iqx7fqfhpui",
+      "eventType": "click",
+      "page": {
+        "path": "/v3/signin/accountchooser",
+        "title": "Sign in - Google Accounts",
+        "url": "https://accounts.google.com/v3/signin/accountchooser?client_id=342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fcodeforces.com%2Fenter%2FGmail&response_type=code&scope=email&state=7d05bc900d5a0bd1392952e7ac28f8c9&dsh=S252893170%3A1781693508083692&o2v=1&service=lso&flowName=GeneralOAuthFlow&opparams=%253F&continue=https%3A%2F%2Faccounts.google.com%2Fsignin%2Foauth%2Fconsent%3Fauthuser%3Dunknown%26part%3DAJi8hAMitzC5__XRweYF-148SdzWPl4-RkBprVou5NW1AkKHoOfWGwh7Qebwr-PQyCciQ8dH9CjKyWwdsLuzGFPA6SMZnsTwryw7abmVyDT_rFCYBGYmkxipo7gjAnI6N2LZ3dQwMAG2RXHQcnAeuIadU17p7DQ_LKO_lL_e_mJhM_rga9b_QXnaz1-T5GykDm4hyD9gebXXYjiHlTtKnuO2cQuSSKHyYGe9BB3Un_O1GEWJF07E5UiYD4-5SH9Fd0DeOnkOPBBF7xU0_Zw8ZeBOYoTFC74xznldSpUjLLDCxu2Zsezx8GyDmelaJ1VYehL958-QSmO5HeTpAz0d0MABAzyVwJTMuAhsDOEPSiSAckVyedXMBOLOM_sns-lsqsAp98_x6nfcd1z8AE8n8VucUB3mCwnhPBPTzPM-SxPItpX17MFnJOJ2DlhhkE_qrjGWb1qXKVc1w1KUkJR9iAmZsibkmNYwrw%26flowName%3DGeneralOAuthFlow%26as%3DS252893170%253A1781693508083692%26client_id%3D342202968788-k602p7pcc4btm9b2ftjvin873iagl6qa.apps.googleusercontent.com%26requestPath%3D%252Fsignin%252Foauth%252Fconsent%23&app_domain=https%3A%2F%2Fcodeforces.com"
+      },
+      "sequence": 8,
+      "sessionId": "session_1781693500721",
+      "target": {
+        "ariaLabel": "",
+        "inputType": "",
+        "label": "",
+        "nearbyText": "ishan soni ishansoni9876@gmail.com",
+        "placeholder": "",
+        "role": "link",
+        "section": "Em2Ord",
+        "selector": "div.VV3oRb.YZVTmd.SmR8",
+        "tag": "div",
+        "text": "ishan soni ishansoni9876@gmail.com"
+      },
+      "timestamp": "2026-06-17T10:51:51.302Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "POST",
+        "origin": "https://accounts.google.com",
+        "path": "/v3/signin/_/AccountsSignInUi/data/batchexecute",
+        "resourceType": "xmlhttprequest",
+        "statusCode": 200,
+        "url": "https://accounts.google.com/v3/signin/_/AccountsSignInUi/data/batchexecute"
+      },
+      "eventId": "event_1781693511735_2kx07vl220g",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 9,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:51.733Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "POST",
+        "origin": "https://accounts.google.com",
+        "path": "/v3/signin/_/AccountsSignInUi/browserinfo",
+        "resourceType": "xmlhttprequest",
+        "statusCode": 200,
+        "url": "https://accounts.google.com/v3/signin/_/AccountsSignInUi/browserinfo"
+      },
+      "eventId": "event_1781693512891_fvc4lm3jzqq",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 10,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:52.886Z"
+    },
+    {
+      "data": {
+        "action": "page_load",
+        "url": "https://codeforces.com/profile/ishansoni9876"
+      },
+      "eventId": "event_1781693514559_qv9dfcdyts",
+      "eventType": "navigation",
+      "page": {
+        "path": "/profile/ishansoni9876",
+        "title": "ishansoni9876 - Codeforces",
+        "url": "https://codeforces.com/profile/ishansoni9876"
+      },
+      "sequence": 11,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:54.559Z"
+    },
+    {
+      "data": {
+        "action": "request_completed",
+        "fromCache": false,
+        "method": "POST",
+        "origin": "https://codeforces.com",
+        "path": "/data/update-online",
+        "resourceType": "xmlhttprequest",
+        "statusCode": 200,
+        "url": "https://codeforces.com/data/update-online"
+      },
+      "eventId": "event_1781693519836_nvpvm6qjrv",
+      "eventType": "network",
+      "page": {
+        "path": "",
+        "title": "",
+        "url": ""
+      },
+      "sequence": 12,
+      "sessionId": "session_1781693500721",
+      "target": null,
+      "timestamp": "2026-06-17T10:51:59.834Z"
+    }
+  ]
+}

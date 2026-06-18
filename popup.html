@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QA Recorder</title>
+
+  <style>
+    body {
+      width: 360px;
+      font-family: Arial, sans-serif;
+      padding: 12px;
+    }
+
+    h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    textarea {
+      height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #444;
+    }
+  </style>
+</head>
+
+<body>
+  <h3>QA Recorder</h3>
+
+  <label>Module</label>
+  <input id="moduleInput" placeholder="Authentication" />
+
+  <label>Feature</label>
+  <input id="featureInput" placeholder="Login" />
+
+  <label>PRD</label>
+  <textarea id="prdInput" placeholder="Paste PRD / product requirements here"></textarea>
+
+  <label>Test Plan</label>
+  <textarea id="testPlanInput" placeholder="Paste test plan here"></textarea>
+
+  <button id="startBtn">Start Recording</button>
+  <button id="stopBtn">Stop Recording</button>
+  <button id="clearBtn">Clear Recording</button>
+
+  <div id="status">Status: Not recording</div>
+
+  <script src="processor.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
