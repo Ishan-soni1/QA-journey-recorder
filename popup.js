@@ -1,37 +1,37 @@
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
-const clearBtn = document.getElementById("clearBtn");
-
-const statusDiv = document.getElementById("status");
-
+const userGoalInput = document.getElementById("userGoalInput");
 const moduleInput = document.getElementById("moduleInput");
 const featureInput = document.getElementById("featureInput");
 const prdInput = document.getElementById("prdInput");
 const testPlanInput = document.getElementById("testPlanInput");
+const debugDownloadInput = document.getElementById("debugDownloadInput");
 
-function setStatus(text) {
-  statusDiv.innerText = "Status: " + text;
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+const statusText = document.getElementById("statusText");
+const recordingDot = document.getElementById("recordingDot");
+const recordingLabel = document.getElementById("recordingLabel");
+const eventCount = document.getElementById("eventCount");
+
+function setStatus(message) {
+  statusText.textContent = message;
 }
 
-function downloadJson(filename, data) {
-  const json = JSON.stringify(data, null, 2);
+function setRecordingUi(isRecording, count = 0) {
+  recordingDot.classList.toggle("on", isRecording);
+  recordingDot.classList.toggle("off", !isRecording);
 
-  const blob = new Blob([json], {
-    type: "application/json"
-  });
+  recordingLabel.textContent = isRecording ? "Recording" : "Idle";
+  eventCount.textContent = `${count} events`;
 
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-
-  URL.revokeObjectURL(url);
+  startBtn.disabled = isRecording;
+  stopBtn.disabled = !isRecording;
 }
 
 function getUserInputs() {
   return {
+    userGoal: userGoalInput.value.trim(),
     module: moduleInput.value.trim(),
     feature: featureInput.value.trim(),
     prdText: prdInput.value.trim(),
@@ -39,90 +39,277 @@ function getUserInputs() {
   };
 }
 
-startBtn.addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({
-    active: true,
-    currentWindow: true
+function saveFormValues() {
+  chrome.storage.local.set({
+    qaMindForm: {
+      userGoal: userGoalInput.value,
+      module: moduleInput.value,
+      feature: featureInput.value,
+      prdText: prdInput.value,
+      testPlanText: testPlanInput.value,
+      debugDownload: debugDownloadInput.checked
+    }
+  });
+}
+
+function loadFormValues() {
+  chrome.storage.local.get(["qaMindForm"], (result) => {
+    const form = result.qaMindForm || {};
+
+    userGoalInput.value = form.userGoal || "";
+    moduleInput.value = form.module || "";
+    featureInput.value = form.feature || "";
+    prdInput.value = form.prdText || "";
+    testPlanInput.value = form.testPlanText || "";
+    debugDownloadInput.checked = Boolean(form.debugDownload);
+  });
+}
+
+function getTimestampFilePart() {
+  return new Date()
+    .toISOString()
+    .replace(/[:.]/g, "-")
+    .replace("T", "_")
+    .slice(0, 19);
+}
+
+function fallbackAnchorDownload(filename, jsonText) {
+  const blob = new Blob([jsonText], {
+    type: "application/json"
   });
 
-  if (!tab || !tab.id) {
-    setStatus("No active tab found");
-    return;
-  }
+  const url = URL.createObjectURL(blob);
 
-  const userInputs = getUserInputs();
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.style.display = "none";
 
-  chrome.runtime.sendMessage(
-    {
-      type: "START_RECORDING",
-      tabId: tab.id,
-      tabUrl: tab.url,
-      tabTitle: tab.title,
-      module: userInputs.module,
-      feature: userInputs.feature,
-      prdText: userInputs.prdText,
-      testPlanText: userInputs.testPlanText
-    },
-    (response) => {
-      if (response?.success) {
-        setStatus("Recording started");
-      } else {
-        setStatus("Failed to start recording");
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 10000);
+}
+
+function downloadJson(filename, data) {
+  return new Promise((resolve, reject) => {
+    try {
+      const jsonText = JSON.stringify(data, null, 2);
+
+      if (!jsonText || jsonText === "undefined") {
+        reject(new Error("JSON data was empty or undefined."));
+        return;
       }
-    }
-  );
-});
 
-stopBtn.addEventListener("click", () => {
-  chrome.runtime.sendMessage({ type: "STOP_RECORDING" }, (response) => {
-    if (!response?.success) {
-      setStatus("Failed to stop recording");
+      const blob = new Blob([jsonText], {
+        type: "application/json"
+      });
+
+      const url = URL.createObjectURL(blob);
+
+      if (!chrome.downloads || !chrome.downloads.download) {
+        fallbackAnchorDownload(filename, jsonText);
+        resolve();
+        return;
+      }
+
+      chrome.downloads.download(
+        {
+          url,
+          filename,
+          saveAs: false,
+          conflictAction: "uniquify"
+        },
+        (downloadId) => {
+          const chromeError = chrome.runtime.lastError;
+
+          setTimeout(() => {
+            URL.revokeObjectURL(url);
+          }, 10000);
+
+          if (chromeError) {
+            console.warn("downloads API failed, using fallback:", chromeError.message);
+            fallbackAnchorDownload(filename, jsonText);
+            resolve();
+            return;
+          }
+
+          if (!downloadId) {
+            console.warn("Download ID missing, using fallback.");
+            fallbackAnchorDownload(filename, jsonText);
+            resolve();
+            return;
+          }
+
+          resolve(downloadId);
+        }
+      );
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+function getActiveTab(callback) {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    callback(tabs[0]);
+  });
+}
+
+function refreshState() {
+  chrome.storage.local.get(["isRecording", "events"], (result) => {
+    const isRecording = Boolean(result.isRecording);
+    const count = (result.events || []).length;
+
+    setRecordingUi(isRecording, count);
+    setStatus(isRecording ? "Recording current tab journey." : "Ready.");
+  });
+}
+
+startBtn.addEventListener("click", () => {
+  const userInputs = getUserInputs();
+  saveFormValues();
+
+  getActiveTab((tab) => {
+    if (!tab || !tab.id) {
+      setStatus("No active tab found.");
       return;
     }
 
-    const userInputs = getUserInputs();
+    chrome.runtime.sendMessage(
+      {
+        type: "START_RECORDING",
+        tabId: tab.id,
+        tabUrl: tab.url || "",
+        tabTitle: tab.title || "",
+        ...userInputs
+      },
+      (response) => {
+        const chromeError = chrome.runtime.lastError;
 
-    const rawRecording = {
-      session: response.session,
-      events: response.events
-    };
+        if (chromeError) {
+          setStatus("Start failed: " + chromeError.message);
+          return;
+        }
 
-    const processedRecording = processRecording(rawRecording);
+        if (!response || !response.success) {
+          setStatus("Could not start recording.");
+          return;
+        }
 
-    const prd = extractPRD(userInputs.prdText || response.session?.prdText || "");
+        if (response.warning) {
+          setStatus("Recording started, but tab hook warning: " + response.warning);
+        } else {
+          setStatus("Recording started.");
+        }
+        refreshState();
+      }
+    );
+  });
+});
 
-    const testPlan = extractTestPlan({
-      module: userInputs.module || response.session?.module || "",
-      feature: userInputs.feature || response.session?.feature || "",
-      testPlanText: userInputs.testPlanText || response.session?.testPlanText || ""
-    });
+stopBtn.addEventListener("click", () => {
+  saveFormValues();
 
-    const qwenPayload = buildQwenPayload({
-      prd,
-      testPlan,
-      processedRecording
-    });
+  stopBtn.disabled = true;
+  setStatus("Stopping recording and preparing JSON...");
 
-    const finalOutput = {
-      qwenPayload,
-      processedRecording,
-      rawRecording
-    };
+  chrome.runtime.sendMessage({ type: "STOP_RECORDING" }, async (response) => {
+    const chromeError = chrome.runtime.lastError;
 
-    downloadJson("qwen-ready-recording.json", finalOutput);
+    if (chromeError) {
+      setStatus("Stop failed: " + chromeError.message);
+      refreshState();
+      return;
+    }
 
-    setStatus(`Recording stopped. ${response.events.length} events processed.`);
+    if (!response || !response.success) {
+      setStatus("Could not stop recording.");
+      refreshState();
+      return;
+    }
+
+    try {
+      if (typeof buildAiReadyRecording !== "function") {
+        throw new Error("buildAiReadyRecording() not found. Check that processor.js is loaded before popup.js.");
+      }
+
+      const rawRecording = {
+        session: response.session || {},
+        events: response.events || []
+      };
+
+      const aiReadyRecording = buildAiReadyRecording(rawRecording);
+
+      if (!aiReadyRecording || !aiReadyRecording.qwenPayload) {
+        throw new Error("AI-ready recording was not generated correctly.");
+      }
+
+      const timestamp = getTimestampFilePart();
+
+      await downloadJson(
+        `qa-mind-ai-ready-recording-${timestamp}.json`,
+        aiReadyRecording
+      );
+
+      if (debugDownloadInput.checked) {
+        if (typeof buildDebugRecording !== "function") {
+          throw new Error("buildDebugRecording() not found. Check processor.js.");
+        }
+
+        const debugRecording = buildDebugRecording(rawRecording);
+
+        await downloadJson(
+          `qa-mind-full-debug-recording-${timestamp}.json`,
+          debugRecording
+        );
+      }
+
+      setStatus("Downloaded compact AI-ready JSON.");
+    } catch (error) {
+      console.error("QA Mind stop/download error:", error);
+      setStatus("Error: " + error.message);
+    }
+
+    refreshState();
   });
 });
 
 clearBtn.addEventListener("click", () => {
   chrome.runtime.sendMessage({ type: "CLEAR_RECORDING" }, (response) => {
-    if (response?.success) {
-      setStatus("Recording cleared");
+    const chromeError = chrome.runtime.lastError;
+
+    if (chromeError) {
+      setStatus("Clear failed: " + chromeError.message);
+      return;
     }
+
+    if (!response || !response.success) {
+      setStatus("Could not clear recording.");
+      return;
+    }
+
+    setStatus("Recording cleared.");
+    refreshState();
   });
 });
 
-chrome.storage.local.get(["isRecording"], (result) => {
-  setStatus(result.isRecording ? "Recording" : "Not recording");
+[
+  userGoalInput,
+  moduleInput,
+  featureInput,
+  prdInput,
+  testPlanInput,
+  debugDownloadInput
+].forEach((element) => {
+  element.addEventListener("change", saveFormValues);
+  element.addEventListener("input", saveFormValues);
 });
+
+loadFormValues();
+refreshState();
+
+setInterval(refreshState, 1000);

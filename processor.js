@@ -1,519 +1,381 @@
-function safeText(text, limit = 300) {
+function processorSafeText(text, limit = 300) {
   if (!text) return "";
-
-  return String(text)
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, limit);
+  return String(text).replace(/\s+/g, " ").trim().slice(0, limit);
 }
 
-function maskPII(text) {
-  if (!text) return "";
-
-  return String(text)
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL]")
-    .replace(/\b\d{10,}\b/g, "[NUMBER]")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function cleanUrl(rawUrl) {
-  if (!rawUrl) return "";
-
+function processorCleanUrl(rawUrl) {
   try {
-    const url = new URL(rawUrl);
-
-    if (url.hostname.includes("accounts.google.com")) {
-      return "accounts.google.com" + url.pathname;
-    }
-
-    return url.pathname || "/";
+    const url = new URL(rawUrl || "");
+    return {
+      url: url.origin + url.pathname,
+      path: url.pathname || "/",
+      host: url.hostname
+    };
   } catch {
-    return rawUrl;
+    return {
+      url: rawUrl || "",
+      path: rawUrl || "",
+      host: ""
+    };
   }
 }
 
-function addUnique(arr, value) {
-  const cleaned = safeText(maskPII(value));
+function normalizePage(page) {
+  const cleaned = processorCleanUrl(page && page.url ? page.url : "");
+  return {
+    url: cleaned.url || processorSafeText(page && page.url, 240),
+    path: (page && page.path) || cleaned.path || "",
+    title: processorSafeText(page && page.title, 160)
+  };
+}
 
-  if (!cleaned) return;
+function dedupeByKey(items, getKey, limit = 100) {
+  const output = [];
+  const seen = new Set();
 
-  if (!arr.includes(cleaned)) {
-    arr.push(cleaned);
+  for (const item of items || []) {
+    const key = processorSafeText(getKey(item), 500).toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    output.push(item);
+    if (output.length >= limit) break;
   }
+
+  return output;
 }
 
-function pushJourney(journey, value) {
-  const cleaned = safeText(maskPII(value), 250);
-
-  if (!cleaned) return;
-
-  const last = journey[journey.length - 1];
-
-  if (last !== cleaned) {
-    journey.push(cleaned);
-  }
+function eventSortValue(event) {
+  if (typeof event.sequence === "number") return event.sequence;
+  const parsed = Date.parse(event.timestamp || "");
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function splitLines(text) {
-  if (!text) return [];
-
-  return text
-    .split(/\n|•|- /)
-    .map((line) => safeText(line))
-    .filter(Boolean);
+function getEvents(rawRecording) {
+  return [...(rawRecording && Array.isArray(rawRecording.events) ? rawRecording.events : [])]
+    .sort((a, b) => eventSortValue(a) - eventSortValue(b));
 }
 
-function getPageName(page) {
-  if (!page) return "";
+function compactTarget(target) {
+  if (!target) return null;
 
-  const title = safeText(page.title);
+  const compact = {
+    tag: processorSafeText(target.tag, 40),
+    type: processorSafeText(target.inputType || target.type, 60),
+    text: processorSafeText(target.text, 180),
+    label: processorSafeText(target.label || target.ariaLabel, 180),
+    placeholder: processorSafeText(target.placeholder, 160),
+    selector: processorSafeText(target.selector, 220),
+    section: processorSafeText(target.section, 160),
+    nearbyText: processorSafeText(target.nearbyText, 320)
+  };
 
-  if (title) return title;
+  Object.keys(compact).forEach((key) => {
+    if (!compact[key]) delete compact[key];
+  });
 
-  return cleanUrl(page.url || page.path || "");
+  return Object.keys(compact).length ? compact : null;
 }
 
-function getTargetRawText(target) {
-  if (!target) return "";
-
-  return (
-    target.text ||
-    target.label ||
-    target.ariaLabel ||
-    target.placeholder ||
-    target.selector ||
-    target.tag ||
-    ""
+function humanTargetName(target) {
+  if (!target) return "page";
+  return processorSafeText(
+    target.text || target.label || target.placeholder || target.selector || target.tag || "element",
+    120
   );
 }
 
-function getTargetName(target, page) {
-  if (!target) return "";
+function buildProcessedJourney(events) {
+  const journeyEvents = events.filter((event) => [
+    "recording_state", "navigation", "page_context", "click", "input", "keyboard", "validation"
+  ].includes(event.eventType));
 
-  const rawText = maskPII(getTargetRawText(target));
-  const nearbyText = maskPII(target.nearbyText || "");
-  const pageUrl = page?.url || "";
+  return journeyEvents.slice(0, 220).map((event, index) => {
+    const target = compactTarget(event.target);
+    const page = normalizePage(event.page || {});
+    const base = {
+      step: index + 1,
+      source: "recording_observed",
+      eventType: event.eventType,
+      action: processorSafeText(event.data && event.data.action, 80) || event.eventType,
+      timestamp: event.timestamp || "",
+      page,
+      target
+    };
 
-  if (pageUrl.includes("accounts.google.com")) {
-    if (
-      rawText.includes("[EMAIL]") ||
-      nearbyText.includes("[EMAIL]") ||
-      rawText.toLowerCase().includes("google account") ||
-      nearbyText.toLowerCase().includes("google account")
-    ) {
-      return "Google account option";
+    if (event.eventType === "click") {
+      base.summary = `Clicked ${humanTargetName(event.target)}`;
+    } else if (event.eventType === "input") {
+      base.summary = `Changed ${humanTargetName(event.target)} with masked value`;
+      base.value = processorSafeText(event.data && event.data.value, 40) || "[MASKED]";
+      base.masked = true;
+    } else if (event.eventType === "keyboard") {
+      base.summary = `Pressed ${processorSafeText(event.data && event.data.key, 40) || "key"} on ${humanTargetName(event.target)}`;
+    } else if (event.eventType === "navigation") {
+      base.summary = `Navigation: ${processorSafeText(event.data && event.data.action, 80)}`;
+      if (event.data && event.data.fromUrl) base.fromUrl = processorCleanUrl(event.data.fromUrl).url;
+      if (event.data && event.data.toUrl) base.toUrl = processorCleanUrl(event.data.toUrl).url;
+    } else if (event.eventType === "validation") {
+      base.summary = "Validation message observed";
+      base.messages = ((event.context && event.context.validationMessages) || []).slice(0, 8);
+    } else if (event.eventType === "page_context") {
+      base.summary = `Captured page context: ${processorSafeText(page.title || page.path, 120)}`;
+    } else {
+      base.summary = processorSafeText(event.data && event.data.action, 120) || event.eventType;
     }
-  }
 
-  if (rawText.length > 80) {
-    return safeText(rawText, 80);
-  }
+    Object.keys(base).forEach((key) => {
+      if (base[key] === null || base[key] === "" || (Array.isArray(base[key]) && base[key].length === 0)) {
+        delete base[key];
+      }
+    });
 
-  return safeText(rawText);
+    return base;
+  });
 }
 
-function extractKnownUIElements(text, uiElements) {
-  const cleanText = maskPII(text || "").toLowerCase();
-
-  const knownElements = [
-    "Enter",
-    "Register",
-    "Handle/Email",
-    "Password",
-    "Remember me",
-    "Forgot your password",
-    "Gmail",
-    "Login",
-    "Google account option"
-  ];
-
-  for (const element of knownElements) {
-    if (cleanText.includes(element.toLowerCase())) {
-      addUnique(uiElements, element);
-    }
-  }
-}
-
-function shouldKeepNetworkEvent(event) {
-  if (event.eventType !== "network") return false;
-
-  const data = event.data || {};
-
-  if (!data.url && !data.path) return false;
-
-  const path = data.path || data.url || "";
-
-  const noisyPaths = [
-    "/accounts/CheckConnection",
-    "/ExpireGapsSession",
-    "/browserinfo",
-    "/favicon",
-    "/collect",
-    "/analytics"
-  ];
-
-  for (const noisyPath of noisyPaths) {
-    if (path.includes(noisyPath)) {
-      return false;
-    }
-  }
-
-  const allowedTypes = [
-    "main_frame",
-    "xmlhttprequest",
-    "fetch"
-  ];
-
-  if (data.resourceType && !allowedTypes.includes(data.resourceType)) {
-    return false;
-  }
-
-  return true;
-}
-
-function classifyNetworkType(networkPath) {
-  if (!networkPath) return "unknown";
-
-  if (networkPath.includes("accounts.google.com")) {
-    return "oauth";
-  }
-
-  if (networkPath.includes("/enter") || networkPath.includes("/login")) {
-    return "authentication";
-  }
-
-  if (networkPath.includes("/data/update-online")) {
-    return "post_login_app_request";
-  }
-
-  return "application_request";
-}
-
-function detectObservedResults(processed) {
-  const journeyText = processed.journey.join(" ").toLowerCase();
-  const navigationText = processed.navigation.join(" ").toLowerCase();
-
-  if (
-    journeyText.includes("google oauth") ||
-    navigationText.includes("accounts.google.com")
-  ) {
-    addUnique(
-      processed.observed_result,
-      "Google OAuth flow was opened successfully"
-    );
-  }
-
-  if (
-    navigationText.includes("/profile") &&
-    navigationText.includes("accounts.google.com")
-  ) {
-    addUnique(
-      processed.observed_result,
-      "User returned to the application after Google OAuth flow"
-    );
-  }
-}
-
-function detectMissingInformation(processed) {
-  const journeyText = processed.journey.join(" ").toLowerCase();
-
-  if (
-    !journeyText.includes("logout") &&
-    !journeyText.includes("logged in") &&
-    !journeyText.includes("profile menu")
-  ) {
-    addUnique(
-      processed.missing_information,
-      "Final logged-in indicator was not clearly captured, such as logout button, username, or profile menu"
-    );
-  }
-}
-
-function processRecording(rawRecording) {
-  const events = rawRecording.events || [];
-
-  const processed = {
-    journey: [],
-    ui_elements: [],
-    navigation: [],
-    network: [],
-    observed_result: [],
-    missing_information: []
-  };
+function buildObservedUiElements(events) {
+  const items = [];
 
   for (const event of events) {
-    const eventType = event.eventType;
-    const page = event.page || {};
-    const target = event.target || {};
-    const data = event.data || {};
+    const page = normalizePage(event.page || {});
 
-    if (eventType === "navigation") {
-      const pageName = getPageName(page);
-      const cleanedPath = cleanUrl(data.url || page.url || page.path);
-
-      if (cleanedPath) {
-        addUnique(processed.navigation, cleanedPath);
+    if (event.target) {
+      const target = compactTarget(event.target);
+      if (target) {
+        items.push({
+          source: "recording_observed",
+          page,
+          element: target
+        });
       }
-
-      if (pageName) {
-        pushJourney(processed.journey, `Opened ${pageName}`);
-      }
-
-      continue;
     }
 
-    if (eventType === "click") {
-      const targetName = getTargetName(target, page);
+    const context = event.context || {};
 
-      if (targetName) {
-        addUnique(processed.ui_elements, targetName);
-        pushJourney(processed.journey, `Clicked ${targetName}`);
-      }
-
-      if (target.nearbyText) {
-        extractKnownUIElements(target.nearbyText, processed.ui_elements);
-      }
-
-      continue;
-    }
-
-    if (eventType === "input") {
-      const targetName = getTargetName(target, page);
-
-      if (targetName) {
-        addUnique(processed.ui_elements, targetName);
-        pushJourney(processed.journey, `Entered value in ${targetName}`);
-      }
-
-      if (target.nearbyText) {
-        extractKnownUIElements(target.nearbyText, processed.ui_elements);
-      }
-
-      continue;
-    }
-
-    if (eventType === "keyboard") {
-      const targetName = getTargetName(target, page);
-
-      if (targetName) {
-        addUnique(processed.ui_elements, targetName);
-      }
-
-      if (data.key) {
-        pushJourney(processed.journey, `Pressed ${data.key}`);
-      }
-
-      continue;
-    }
-
-    if (eventType === "network") {
-      if (!shouldKeepNetworkEvent(event)) continue;
-
-      const cleanedNetworkPath = cleanUrl(data.url || data.path);
-
-      processed.network.push({
-        method: data.method || "",
-        path: cleanedNetworkPath,
-        statusCode: data.statusCode || null,
-        resourceType: data.resourceType || "",
-        type: classifyNetworkType(cleanedNetworkPath)
+    for (const element of context.visibleElements || []) {
+      const normalized = {
+        type: processorSafeText(element.type, 60),
+        text: processorSafeText(element.text, 180),
+        label: processorSafeText(element.label, 180),
+        placeholder: processorSafeText(element.placeholder, 160),
+        selector: processorSafeText(element.selector, 220)
+      };
+      Object.keys(normalized).forEach((key) => {
+        if (!normalized[key]) delete normalized[key];
       });
+      items.push({ source: "recording_observed", page, element: normalized });
+    }
 
-      if (cleanedNetworkPath.includes("accounts.google.com")) {
-        pushJourney(processed.journey, "Google OAuth flow was opened");
-      }
-
-      continue;
+    for (const field of context.fieldMetadata || []) {
+      const normalized = {
+        field: processorSafeText(field.field, 180),
+        tag: processorSafeText(field.tag, 40),
+        type: processorSafeText(field.type, 60),
+        required: Boolean(field.required),
+        minLength: field.minLength,
+        maxLength: field.maxLength,
+        min: processorSafeText(field.min, 40),
+        max: processorSafeText(field.max, 40),
+        pattern: processorSafeText(field.pattern, 120),
+        placeholder: processorSafeText(field.placeholder, 160),
+        autocomplete: processorSafeText(field.autocomplete, 80),
+        disabled: Boolean(field.disabled),
+        readonly: Boolean(field.readonly),
+        selector: processorSafeText(field.selector, 220)
+      };
+      Object.keys(normalized).forEach((key) => {
+        if (normalized[key] === "" || normalized[key] === null || normalized[key] === undefined) delete normalized[key];
+      });
+      items.push({ source: "recording_observed", page, element: normalized });
     }
   }
 
-  detectObservedResults(processed);
-  detectMissingInformation(processed);
-
-  return processed;
+  return dedupeByKey(
+    items,
+    (item) => `${item.page.path}|${JSON.stringify(item.element)}`,
+    120
+  );
 }
 
-function extractPRD(prdText) {
-  const lines = splitLines(prdText);
+function buildNavigationFlow(events) {
+  const navEvents = events.filter((event) => ["navigation", "network"].includes(event.eventType));
 
-  const prd = {
-    raw_text: prdText || "",
-    business_rules: [],
-    acceptance_criteria: [],
-    edge_cases: [],
-    security_notes: [],
-    session_rules: []
-  };
+  return dedupeByKey(
+    navEvents.map((event) => {
+      const page = normalizePage(event.page || {});
+      return {
+        source: "recording_observed",
+        type: event.eventType,
+        action: processorSafeText(event.data && event.data.action, 80) || event.eventType,
+        method: processorSafeText(event.data && event.data.method, 20),
+        statusCode: event.data && event.data.statusCode ? event.data.statusCode : undefined,
+        api: processorSafeText(event.data && event.data.api, 120),
+        fromUrl: event.data && event.data.fromUrl ? processorCleanUrl(event.data.fromUrl).url : undefined,
+        toUrl: event.data && event.data.toUrl ? processorCleanUrl(event.data.toUrl).url : undefined,
+        page
+      };
+    }).map((item) => {
+      Object.keys(item).forEach((key) => {
+        if (item[key] === "" || item[key] === undefined || item[key] === null) delete item[key];
+      });
+      return item;
+    }),
+    (item) => `${item.type}|${item.action}|${item.method || ""}|${item.statusCode || ""}|${item.page.url}|${item.fromUrl || ""}|${item.toUrl || ""}`,
+    80
+  );
+}
 
-  for (const line of lines) {
-    const lower = line.toLowerCase();
+function buildNetworkObservations(events) {
+  const networkEvents = events.filter((event) => ["network", "network_failure"].includes(event.eventType));
 
-    if (
-      lower.includes("acceptance") ||
-      lower.includes("should") ||
-      lower.includes("must")
-    ) {
-      addUnique(prd.acceptance_criteria, line);
-    }
+  return dedupeByKey(
+    networkEvents.map((event) => ({
+      source: "recording_observed",
+      eventType: event.eventType,
+      api: processorSafeText(event.data && event.data.api, 140),
+      method: processorSafeText(event.data && event.data.method, 20),
+      url: processorSafeText(event.data && event.data.url, 260),
+      origin: processorSafeText(event.data && event.data.origin, 120),
+      path: processorSafeText(event.data && event.data.path, 220),
+      statusCode: event.data && event.data.statusCode ? event.data.statusCode : undefined,
+      resourceType: processorSafeText(event.data && event.data.resourceType, 40),
+      error: processorSafeText(event.data && event.data.error, 220)
+    })).map((item) => {
+      Object.keys(item).forEach((key) => {
+        if (item[key] === "" || item[key] === undefined || item[key] === null) delete item[key];
+      });
+      return item;
+    }),
+    (item) => `${item.eventType}|${item.method}|${item.statusCode || ""}|${item.url}|${item.error || ""}`,
+    80
+  );
+}
 
-    if (
-      lower.includes("rule") ||
-      lower.includes("allow") ||
-      lower.includes("able to")
-    ) {
-      addUnique(prd.business_rules, line);
-    }
+function buildValidationMessages(events) {
+  const messages = [];
 
-    if (
-      lower.includes("invalid") ||
-      lower.includes("error") ||
-      lower.includes("edge")
-    ) {
-      addUnique(prd.edge_cases, line);
-    }
+  for (const event of events) {
+    const contextMessages = event.context && Array.isArray(event.context.validationMessages)
+      ? event.context.validationMessages
+      : [];
 
-    if (
-      lower.includes("security") ||
-      lower.includes("token") ||
-      lower.includes("oauth") ||
-      lower.includes("password")
-    ) {
-      addUnique(prd.security_notes, line);
-    }
-
-    if (
-      lower.includes("session") ||
-      lower.includes("remember me") ||
-      lower.includes("logout")
-    ) {
-      addUnique(prd.session_rules, line);
+    for (const message of contextMessages) {
+      messages.push({
+        source: "recording_observed",
+        page: normalizePage(event.page || {}),
+        message: processorSafeText(message, 220)
+      });
     }
   }
 
-  return prd;
+  return dedupeByKey(messages, (item) => `${item.page.path}|${item.message}`, 40);
 }
 
-function extractTestPlan({ module, feature, testPlanText }) {
-  const lines = splitLines(testPlanText);
+function buildPageContextSummary(events) {
+  const contexts = [];
 
-  const testPlan = {
-    module: module || "",
-    feature: feature || "",
-    raw_text: testPlanText || "",
-    requirements: [],
-    test_categories_requested: []
-  };
+  for (const event of events) {
+    if (!event.context || !event.context.pageSnapshot) continue;
 
-  const categories = [
-    "positive",
-    "negative",
-    "validation",
-    "security",
-    "session",
-    "oauth",
-    "usability"
-  ];
+    const snapshot = event.context.pageSnapshot;
+    const page = normalizePage(event.page || {});
 
-  for (const line of lines) {
-    addUnique(testPlan.requirements, line);
-
-    const lower = line.toLowerCase();
-
-    for (const category of categories) {
-      if (lower.includes(category)) {
-        addUnique(testPlan.test_categories_requested, category);
-      }
-    }
+    contexts.push({
+      source: "recording_observed",
+      page,
+      title: processorSafeText(snapshot.title || page.title, 160),
+      headings: (snapshot.headings || []).slice(0, 10),
+      buttons: (snapshot.buttons || []).slice(0, 12),
+      links: (snapshot.links || []).slice(0, 12),
+      validationMessages: (event.context.validationMessages || []).slice(0, 8),
+      fieldCount: Array.isArray(event.context.fieldMetadata) ? event.context.fieldMetadata.length : 0,
+      visibleElementCount: Array.isArray(event.context.visibleElements) ? event.context.visibleElements.length : 0
+    });
   }
 
-  return testPlan;
+  return dedupeByKey(contexts, (item) => `${item.page.path}|${item.title}|${item.headings.join("|")}|${item.fieldCount}`, 40);
 }
 
-function buildQwenPrompt() {
-  return `
-You are a Senior QA Engineer.
+function buildMissingInformation(events, session) {
+  const missing = [];
+  const hasInput = events.some((event) => event.eventType === "input");
+  const hasClick = events.some((event) => event.eventType === "click");
+  const hasValidation = events.some((event) => event.eventType === "validation" || (event.context && (event.context.validationMessages || []).length));
+  const hasNetwork = events.some((event) => event.eventType === "network" || event.eventType === "network_failure");
 
-Inputs:
-1. PRD
-2. Test Plan
-3. Processed User Journey
-4. Observed UI Elements
-5. Navigation Flow
-6. Network Observations
+  if (!session.prdText) missing.push("PRD text was not provided in the recorder popup.");
+  if (!session.testPlanText) missing.push("Test plan text was not provided in the recorder popup.");
+  if (!hasClick) missing.push("No click actions were captured. The recording may not include a complete user journey.");
+  if (!hasInput) missing.push("No input/change actions were captured. Typed values are intentionally masked, but field interactions should still appear.");
+  if (!hasValidation) missing.push("No validation or error messages were observed during the recording.");
+  if (!hasNetwork) missing.push("No relevant navigation/API/network observations were captured.");
 
-Tasks:
-1. Summarize the actual recorded user journey.
-2. Generate test scenarios.
-3. Generate detailed manual QA test cases.
-4. Classify each test case as one of:
-   - recording_observed
-   - ui_inferred
-   - test_plan_inferred
-5. Generate positive, negative, validation, security, session, OAuth, and usability test cases where applicable.
-6. Detect whether each test case is a good automation candidate.
-
-Rules:
-- Never invent UI elements not present in PRD, Test Plan, Processed User Journey, or Observed UI Elements.
-- Use recording_observed only when the flow was directly seen in the recording.
-- Use ui_inferred when the UI element was observed but the full test flow was not performed.
-- Use test_plan_inferred when the case comes from PRD or Test Plan but was not observed in recording.
-- Do not include raw event IDs.
-- Do not include long query parameters.
-- Do not include sensitive values.
-- If final success is not clearly visible, mention it in missingInformation.
-- Return valid JSON only.
-
-Return JSON in this exact structure:
-{
-  "journeySummary": [],
-  "testScenarios": [
-    {
-      "title": "",
-      "source": "recording_observed | ui_inferred | test_plan_inferred"
-    }
-  ],
-  "testCases": [
-    {
-      "id": "",
-      "title": "",
-      "module": "",
-      "feature": "",
-      "category": "positive | negative | validation | security | session | oauth | usability",
-      "source": "recording_observed | ui_inferred | test_plan_inferred",
-      "priority": "High | Medium | Low",
-      "preconditions": [],
-      "steps": [],
-      "expectedResults": [],
-      "automationCandidate": true,
-      "automationReason": "",
-      "recordingEvidence": []
-    }
-  ],
-  "missingInformation": []
-}
-`.trim();
+  return missing;
 }
 
-function buildQwenPayload({ prd, testPlan, processedRecording }) {
+function buildStats(events) {
+  const counts = {};
+  for (const event of events) {
+    const type = event.eventType || "unknown";
+    counts[type] = (counts[type] || 0) + 1;
+  }
+
   return {
-    prompt: buildQwenPrompt(),
+    totalEvents: events.length,
+    eventTypeCounts: counts
+  };
+}
 
-    inputs: {
-      prd,
-      test_plan: testPlan,
+function buildAiReadyRecording(rawRecording) {
+  const session = (rawRecording && rawRecording.session) || {};
+  const events = getEvents(rawRecording);
+  const stats = buildStats(events);
 
-      processed_user_journey: {
-        journey: processedRecording.journey,
-        observed_result: processedRecording.observed_result,
-        missing_information: processedRecording.missing_information
-      },
+  const qwenPayload = {
+    instruction: "Generate QA scenarios and manual QA test cases from this grounded recording. Do not invent UI, success messages, error messages, URLs, buttons, fields, or flows. Use recording_observed only for directly captured behavior. Use ui_inferred only for observed UI elements where the full flow was not performed. Use test_plan_inferred only for PRD/test-plan requirements not directly performed in the recording. Put unclear details in missingInformation.",
+    productContext: {
+      module: processorSafeText(session.module, 120),
+      feature: processorSafeText(session.feature, 120),
+      userGoal: processorSafeText(session.userGoal, 1000),
+      prd: processorSafeText(session.prdText, 5000),
+      testPlan: processorSafeText(session.testPlanText, 5000)
+    },
+    recordingMetadata: {
+      sessionId: session.sessionId || "",
+      startedAt: session.startedAt || "",
+      endedAt: session.endedAt || "",
+      startPage: session.startPage || {},
+      stats
+    },
+    processedUserJourney: buildProcessedJourney(events),
+    pageContextSummary: buildPageContextSummary(events),
+    observedUiElements: buildObservedUiElements(events),
+    navigationFlow: buildNavigationFlow(events),
+    networkObservations: buildNetworkObservations(events),
+    validationMessages: buildValidationMessages(events),
+    missingInformation: buildMissingInformation(events, session)
+  };
 
-      observed_ui_elements: processedRecording.ui_elements,
+  return {
+    schemaVersion: "qa-mind-ai-ready-recording/v2.1.3",
+    generatedAt: new Date().toISOString(),
+    compact: true,
+    privacy: {
+      inputValues: "masked",
+      emailsPhonesNumbersOtps: "masked where detected"
+    },
+    qwenPayload
+  };
+}
 
-      navigation: processedRecording.navigation,
-
-      network_observations: processedRecording.network
-    }
+function buildDebugRecording(rawRecording) {
+  const events = getEvents(rawRecording);
+  return {
+    schemaVersion: "qa-mind-debug-recording/v2.1.3",
+    generatedAt: new Date().toISOString(),
+    compact: false,
+    stats: buildStats(events),
+    session: (rawRecording && rawRecording.session) || {},
+    events
   };
 }

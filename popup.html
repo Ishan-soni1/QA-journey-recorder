@@ -1,76 +1,275 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>QA Recorder</title>
-
+  <meta charset="UTF-8" />
+  <title>QA Mind Recorder</title>
   <style>
-    body {
-      width: 360px;
-      font-family: Arial, sans-serif;
-      padding: 12px;
+    :root {
+      --orange: #ff6a00;
+      --orange-dark: #e85d00;
+      --bg: #ffffff;
+      --soft: #fff7f0;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #eadfd6;
+      --danger: #dc2626;
+      --success: #16a34a;
     }
 
-    h3 {
-      margin-top: 0;
-      margin-bottom: 10px;
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Graphik", "Segoe UI", Arial, sans-serif;
+    }
+
+    .app {
+      padding: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 30% 30%, #fff 0 10%, transparent 11%),
+        linear-gradient(135deg, #ff8a2a, #ff5a00);
+      box-shadow: 0 10px 24px rgba(255, 106, 0, 0.24);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--soft);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .status strong {
+      color: var(--text);
+      font-weight: 500;
     }
 
     label {
-      font-size: 12px;
-      font-weight: bold;
       display: block;
-      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 6px;
     }
 
     input,
     textarea {
       width: 100%;
-      box-sizing: border-box;
-      margin-top: 4px;
-      padding: 8px;
-      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.12);
     }
 
     textarea {
-      height: 80px;
+      min-height: 68px;
       resize: vertical;
     }
 
-    button {
-      width: 100%;
-      padding: 10px;
-      margin-top: 8px;
-      cursor: pointer;
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    #status {
-      margin-top: 10px;
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      cursor: pointer;
       font-size: 13px;
-      color: #444;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary {
+      background: var(--orange);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--orange-dark);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.on {
+      background: var(--success);
+    }
+
+    .dot.off {
+      background: var(--danger);
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .checkbox-line input {
+      width: auto;
     }
   </style>
 </head>
-
 <body>
-  <h3>QA Recorder</h3>
+  <div class="app">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div class="brand-title">QA Mind</div>
+        <div class="brand-subtitle">Compact AI-ready journey recorder</div>
+      </div>
+    </div>
 
-  <label>Module</label>
-  <input id="moduleInput" placeholder="Authentication" />
+    <div class="status" id="statusBox">
+      <strong>Status:</strong> <span id="statusText">Checking...</span>
+    </div>
 
-  <label>Feature</label>
-  <input id="featureInput" placeholder="Login" />
+    <label for="userGoalInput">User Goal</label>
+    <textarea id="userGoalInput" placeholder="Example: Create a new Amazon account using mobile number and verify OTP flow"></textarea>
 
-  <label>PRD</label>
-  <textarea id="prdInput" placeholder="Paste PRD / product requirements here"></textarea>
+    <div class="row">
+      <div>
+        <label for="moduleInput">Module</label>
+        <input id="moduleInput" placeholder="Authentication" />
+      </div>
+      <div>
+        <label for="featureInput">Feature</label>
+        <input id="featureInput" placeholder="Signup / Login" />
+      </div>
+    </div>
 
-  <label>Test Plan</label>
-  <textarea id="testPlanInput" placeholder="Paste test plan here"></textarea>
+    <label for="prdInput">PRD</label>
+    <textarea id="prdInput" placeholder="Paste product requirement details here"></textarea>
 
-  <button id="startBtn">Start Recording</button>
-  <button id="stopBtn">Stop Recording</button>
-  <button id="clearBtn">Clear Recording</button>
+    <label for="testPlanInput">Test Plan</label>
+    <textarea id="testPlanInput" placeholder="Paste test plan / QA requirements here"></textarea>
 
-  <div id="status">Status: Not recording</div>
+    <div class="checkbox-line">
+      <input type="checkbox" id="debugDownloadInput" />
+      <span>Also download full debug JSON</span>
+    </div>
+
+    <div class="hint">
+      Default download is compact AI-ready JSON for Qwen. Debug JSON is larger and only for recorder debugging.
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="startBtn">Start Recording</button>
+      <button class="danger" id="stopBtn">Stop & Download</button>
+      <button class="secondary full" id="clearBtn">Clear Recording</button>
+    </div>
+
+    <div class="mini">
+      <span class="pill">
+        <span class="dot" id="recordingDot"></span>
+        <span id="recordingLabel">Idle</span>
+      </span>
+      <span id="eventCount">0 events</span>
+    </div>
+  </div>
 
   <script src="processor.js"></script>
   <script src="popup.js"></script>
