@@ -1,85 +1,175 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <title>QA Mind Recorder</title>
   <style>
     :root {
-      --orange: #ff6a00;
-      --orange-dark: #e85d00;
-      --bg: #ffffff;
-      --soft: #fff7f0;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #eadfd6;
-      --danger: #dc2626;
-      --success: #16a34a;
+      --terracotta: #c2552e;
+      --terracotta-bright: #d9744a;
+      --terracotta-deep: #9e4220;
+      --paper: #efe8df;
+      --surface: #e9e1d6;
+      --border: #dcd3c4;
+      --text: #2a2420;
+      --muted: #5f574c;
+      --raised: #f8f3ec;
+      --field: #fffaf4;
+      --danger: #b04e3d;
+      --success: #5e7a4f;
+      --shadow: 0 18px 50px rgba(42, 36, 32, 0.14);
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #1a1613;
+      --surface: #221c16;
+      --border: #362b1f;
+      --text: #ece3d6;
+      --muted: #b5ab9b;
+      --raised: #2a2119;
+      --field: #1f1914;
+      --danger: #cc6243;
+      --success: #86a56e;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+      color-scheme: dark;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
-      width: 380px;
+    html {
       margin: 0;
-      background: var(--bg);
+      background: transparent;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    body {
+      width: 400px;
+      margin: 0;
+      background: transparent;
       color: var(--text);
-      font-family: Inter, "Graphik", "Segoe UI", Arial, sans-serif;
+      font-family: "Hanken Grotesk", "Segoe UI", Arial, sans-serif;
+      border-radius: 24px;
+      overflow: hidden;
     }
 
     .app {
-      padding: 16px;
+      padding: 18px;
+      background:
+        linear-gradient(145deg, rgba(194, 85, 46, 0.08), transparent 34%),
+        var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background:
-        radial-gradient(circle at 30% 30%, #fff 0 10%, transparent 11%),
-        linear-gradient(135deg, #ff8a2a, #ff5a00);
-      box-shadow: 0 10px 24px rgba(255, 106, 0, 0.24);
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--terracotta);
+      color: #ece3d6;
+      font-family: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: var(--shadow);
     }
 
     .brand-title {
-      font-size: 18px;
-      letter-spacing: -0.02em;
+      font-family: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--terracotta);
     }
 
     .brand-subtitle {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 5px;
+      white-space: nowrap;
+    }
+
+    .theme-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      flex: 0 0 auto;
+    }
+
+    .theme-toggle button {
+      width: 42px;
+      min-height: 28px;
+      padding: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border: 0;
+    }
+
+    .theme-toggle button[aria-pressed="true"] {
+      background: var(--terracotta);
+      color: #fffaf4;
     }
 
     .status {
-      padding: 10px 12px;
+      padding: 12px 13px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--soft);
-      font-size: 12px;
+      border-radius: 13px;
+      background: var(--raised);
+      font-size: 13px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(42, 36, 32, 0.07);
     }
 
     .status strong {
       color: var(--text);
-      font-weight: 500;
+      font-weight: 700;
     }
 
     label {
       display: block;
-      font-size: 12px;
+      font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--muted);
-      margin: 10px 0 6px;
+      margin: 12px 0 7px;
     }
 
     input,
@@ -87,22 +177,23 @@
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 10px;
+      padding: 10px 11px;
       font-size: 13px;
       color: var(--text);
       outline: none;
-      background: #fff;
+      background: var(--field);
       font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
 
     input:focus,
     textarea:focus {
-      border-color: var(--orange);
-      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.12);
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(194, 85, 46, 0.18);
     }
 
     textarea {
-      min-height: 68px;
+      min-height: 92px;
       resize: vertical;
     }
 
@@ -115,7 +206,7 @@
     .hint {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 7px;
       line-height: 1.4;
     }
 
@@ -123,41 +214,51 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 15px;
     }
 
     button {
-      border: 0;
+      border: 1px solid transparent;
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-family: inherit;
       cursor: pointer;
       font-size: 13px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-weight: 800;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.16s ease, border-color 0.16s ease;
     }
 
     button:active {
       transform: translateY(1px);
     }
 
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
     .primary {
-      background: var(--orange);
-      color: white;
+      background: var(--terracotta);
+      color: #fffaf4;
     }
 
     .primary:hover {
-      background: var(--orange-dark);
+      background: var(--terracotta-bright);
     }
 
     .secondary {
-      background: #fff;
+      background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
     }
 
+    .secondary:hover {
+      background: var(--raised);
+    }
+
     .danger {
       background: var(--danger);
-      color: white;
+      color: #fffaf4;
     }
 
     .full {
@@ -169,7 +270,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
       color: var(--muted);
       font-size: 11px;
     }
@@ -178,8 +279,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 8px;
-      background: #fff;
+      padding: 6px 9px;
+      background: var(--raised);
       border: 1px solid var(--border);
       border-radius: 999px;
     }
@@ -205,21 +306,32 @@
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 12px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--raised);
     }
 
     .checkbox-line input {
       width: auto;
+      accent-color: var(--terracotta);
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="brand">
-      <div class="logo"></div>
-      <div>
-        <div class="brand-title">QA Mind</div>
-        <div class="brand-subtitle">Compact AI-ready journey recorder</div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">Q</div>
+        <div>
+          <div class="brand-title">QAMind <span>AI</span></div>
+          <div class="brand-subtitle">Journey recorder</div>
+        </div>
+      </div>
+      <div class="theme-toggle" aria-label="Theme">
+        <button id="lightModeBtn" type="button" aria-pressed="true">Light</button>
+        <button id="darkModeBtn" type="button" aria-pressed="false">Dark</button>
       </div>
     </div>
 
@@ -241,19 +353,13 @@
       </div>
     </div>
 
-    <label for="prdInput">PRD</label>
-    <textarea id="prdInput" placeholder="Paste product requirement details here"></textarea>
-
-    <label for="testPlanInput">Test Plan</label>
-    <textarea id="testPlanInput" placeholder="Paste test plan / QA requirements here"></textarea>
-
     <div class="checkbox-line">
       <input type="checkbox" id="debugDownloadInput" />
       <span>Also download full debug JSON</span>
     </div>
 
     <div class="hint">
-      Default download is compact AI-ready JSON for Qwen. Debug JSON is larger and only for recorder debugging.
+      Default download is compact AI-ready JSON. Debug JSON is larger and only for recorder debugging.
     </div>
 
     <div class="controls">

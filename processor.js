@@ -303,8 +303,6 @@ function buildMissingInformation(events, session) {
   const hasValidation = events.some((event) => event.eventType === "validation" || (event.context && (event.context.validationMessages || []).length));
   const hasNetwork = events.some((event) => event.eventType === "network" || event.eventType === "network_failure");
 
-  if (!session.prdText) missing.push("PRD text was not provided in the recorder popup.");
-  if (!session.testPlanText) missing.push("Test plan text was not provided in the recorder popup.");
   if (!hasClick) missing.push("No click actions were captured. The recording may not include a complete user journey.");
   if (!hasInput) missing.push("No input/change actions were captured. Typed values are intentionally masked, but field interactions should still appear.");
   if (!hasValidation) missing.push("No validation or error messages were observed during the recording.");

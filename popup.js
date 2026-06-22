@@ -1,9 +1,9 @@
 const userGoalInput = document.getElementById("userGoalInput");
 const moduleInput = document.getElementById("moduleInput");
 const featureInput = document.getElementById("featureInput");
-const prdInput = document.getElementById("prdInput");
-const testPlanInput = document.getElementById("testPlanInput");
 const debugDownloadInput = document.getElementById("debugDownloadInput");
+const lightModeBtn = document.getElementById("lightModeBtn");
+const darkModeBtn = document.getElementById("darkModeBtn");
 
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
@@ -29,13 +29,33 @@ function setRecordingUi(isRecording, count = 0) {
   stopBtn.disabled = !isRecording;
 }
 
+function applyTheme(theme) {
+  const normalizedTheme = theme === "dark" ? "dark" : "light";
+
+  document.documentElement.dataset.theme = normalizedTheme;
+
+  lightModeBtn.setAttribute("aria-pressed", String(normalizedTheme === "light"));
+  darkModeBtn.setAttribute("aria-pressed", String(normalizedTheme === "dark"));
+}
+
+function saveTheme(theme) {
+  applyTheme(theme);
+  chrome.storage.local.set({ qaMindTheme: theme === "dark" ? "dark" : "light" });
+}
+
+function loadTheme() {
+  chrome.storage.local.get(["qaMindTheme"], (result) => {
+    applyTheme(result.qaMindTheme || "light");
+  });
+}
+
 function getUserInputs() {
   return {
     userGoal: userGoalInput.value.trim(),
     module: moduleInput.value.trim(),
     feature: featureInput.value.trim(),
-    prdText: prdInput.value.trim(),
-    testPlanText: testPlanInput.value.trim()
+    prdText: "",
+    testPlanText: ""
   };
 }
 
@@ -45,8 +65,6 @@ function saveFormValues() {
       userGoal: userGoalInput.value,
       module: moduleInput.value,
       feature: featureInput.value,
-      prdText: prdInput.value,
-      testPlanText: testPlanInput.value,
       debugDownload: debugDownloadInput.checked
     }
   });
@@ -59,8 +77,6 @@ function loadFormValues() {
     userGoalInput.value = form.userGoal || "";
     moduleInput.value = form.module || "";
     featureInput.value = form.feature || "";
-    prdInput.value = form.prdText || "";
-    testPlanInput.value = form.testPlanText || "";
     debugDownloadInput.checked = Boolean(form.debugDownload);
   });
 }
@@ -206,6 +222,10 @@ startBtn.addEventListener("click", () => {
           setStatus("Recording started.");
         }
         refreshState();
+
+        setTimeout(() => {
+          window.close();
+        }, 150);
       }
     );
   });
@@ -301,14 +321,21 @@ clearBtn.addEventListener("click", () => {
   userGoalInput,
   moduleInput,
   featureInput,
-  prdInput,
-  testPlanInput,
   debugDownloadInput
 ].forEach((element) => {
   element.addEventListener("change", saveFormValues);
   element.addEventListener("input", saveFormValues);
 });
 
+lightModeBtn.addEventListener("click", () => {
+  saveTheme("light");
+});
+
+darkModeBtn.addEventListener("click", () => {
+  saveTheme("dark");
+});
+
+loadTheme();
 loadFormValues();
 refreshState();
 
